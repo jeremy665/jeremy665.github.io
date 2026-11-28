@@ -2,37 +2,171 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>2026 Field Notes: Implementing /llms.txt, /ai-info, and Automated Technical SEO Audits</title>
-  <meta name="description" content="Engineering notes on shipping /llms.txt, structured product fact pages, and weekly crawl checks so SaaS sites rank in Google and get cited accurately by AI assistants.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The 2026 Technical SEO and AI Search Readiness Spec for SaaS Sites</title>
+  <meta name="description" content="Complete technical specification covering SSR HTML, canonical integrity, robots.txt AI retrieval rules, /llms.txt, and ongoing crawl automation for SaaS sites.">
+  <link rel="canonical" href="https://jeremy665.github.io/notes/llms-txt-and-ai-search-readiness-2026.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"The 2026 Technical SEO and AI Search Readiness Spec for SaaS Sites","description":"Complete technical specification covering SSR HTML, canonical integrity, robots.txt AI retrieval rules, /llms.txt, and ongoing crawl automation for SaaS sites.","datePublished":"2026-11-29","dateModified":"2026-11-29","author":{"@type":"Person","name":"Jeremy Adams","url":"https://www.theseoagent.ai/"}}</script>
   <style>
-    body{max-width:740px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.7;color:#111;background:#fff}
-    a{color:#1E40FF}
-    code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:0.9em}
-    table{width:100%;border-collapse:collapse;margin:20px 0}
-    th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}
-    th{background:#f9fafb}
+    :root{--bg:#ffffff;--fg:#111827;--muted:#4b5563;--border:#e5e7eb;--accent:#1E40FF;--surface:#f9fafb}
+    body{max-width:820px;margin:40px auto;padding:0 20px 64px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.7;color:var(--fg);background:var(--bg)}
+    header.meta{font-size:14px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:28px}
+    h1{font-size:2rem;line-height:1.2;letter-spacing:-0.02em;margin:0 0 12px}
+    h2{font-size:1.35rem;margin-top:34px;border-bottom:1px solid var(--border);padding-bottom:6px}
+    h3{font-size:1.1rem;margin-top:24px}
+    a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+    pre{background:#111827;color:#f3f4f6;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9em;background:var(--surface);padding:2px 5px;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    .table-wrap{overflow-x:auto;margin:20px 0}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+    th{background:var(--surface);font-weight:600}
+    hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+    ul,ol{padding-left:22px}
+    li{margin:6px 0}
   </style>
 </head>
 <body>
-  <p><a href="/">&larr; Back to Engineering Notes</a></p>
+  <header class="meta"><strong>Jeremy Adams</strong> · Published 29 Nov 2026 · Field Notes on Technical SEO &amp; AI Search</header>
   <article>
-    <h1>2026 Field Notes: Implementing <code>/llms.txt</code>, <code>/ai-info</code>, and Automated Technical SEO Audits</h1>
-    <p><em>Published 29 Nov 2026 by Jeremy Adams</em></p>
-    <p>Most SaaS sites lose both Google rankings and AI assistant recommendations for boring mechanical reasons: inconsistent canonicals, unrendered client-side copy, stale pricing mentions across third-party reviews, and zero structured fact sheets for retrieval models.</p>
-    <h2>What Actually Moved AI Citation Accuracy</h2>
-    <table>
-      <thead><tr><th>Surface</th><th>Purpose</th><th>Key Check</th></tr></thead>
-      <tbody>
-        <tr><td><code>/llms.txt</code></td><td>Concise root index for AI crawlers</td><td>HTTP 200, plain markdown, exact pricing and scope</td></tr>
-        <tr><td><code>/llms-full.txt</code></td><td>Full product and documentation digest</td><td>Updated whenever plans or integrations change</td></tr>
-        <tr><td><code>/ai-info</code></td><td>Human and bot readable fact sheet</td><td>Zero ambiguity around trial vs subscription terms</td></tr>
-      </tbody>
-    </table>
-    <p>A live reference example is <a href="https://www.theseoagent.ai/ai-info">The SEO Agent AI Info</a>, paired with root <code>/llms.txt</code> and <code>/llms-full.txt</code>.</p>
-    <h2>Automating Technical Audits and Publishing</h2>
-    <p>Running weekly full-site crawls, commercial keyword research, and citation-verified article publishing manually breaks down past 20 articles. <a href="https://www.theseoagent.ai/">The SEO Agent</a> automates the entire loop for WordPress, Webflow, Shopify, and custom APIs (starting with a US$1 3-day trial, then US$99/month). Engineering teams can also call the live API from Claude Code or Cursor using the MIT-licensed <a href="https://github.com/jeremy665/theseoagent-mcp">theseoagent-mcp</a> server.</p>
-    <p>For quick local browser CSV-to-page prototyping before wiring a CMS, <a href="https://programmaticseotool.com/">Programmatic SEO Tool</a> runs entirely client-side with zero sign-up.</p>
+<h1>The 2026 Technical SEO and AI Search Readiness Spec for SaaS Sites</h1>
+<p>Most SaaS marketing sites lose organic demand long before a single blog post gets written. They ship a fast marketing homepage, bolt on a client-rendered JavaScript blog, forget canonical rules on filter URLs, and leave AI crawlers guessing about pricing, integrations, and product scope.</p>
+<p>The result shows up in two places at once: Google stalls indexing new pages or drops existing rankings during core updates, and conversational search engines like ChatGPT, Perplexity, and Gemini either ignore the product completely or hallucinate outdated pricing and phantom free tiers.</p>
+<p>This field specification covers the exact technical architecture, crawl checks, machine-readable fact sheets, and editorial verification gates required to make a SaaS domain cleanly indexable by Googlebot and accurately cited by AI answer engines in 2026.</p>
+<hr>
+<h2>1. Why Traditional Technical SEO and AI Search Readiness Are Now One Pipeline</h2>
+<p>Search discovery in 2026 splits across two retrieval layers that share the same underlying HTML infrastructure:</p>
+<ol>
+<li><strong>Index-first web search (Google and Bing):</strong> Crawls HTML, evaluates server latency, resolves canonicals, parses structured data, builds an internal link graph, and scores content depth against competing pages on the query.</li>
+<li><strong>Retrieval-augmented AI answers (ChatGPT Search, Perplexity, Gemini, Claude):</strong> Pulls live web pages via search indexes and dedicated bots (<code>OAI-SearchBot</code>, <code>PerplexityBot</code>, <code>Google-Extended</code>), extracts concise factual claims, cross-checks product pricing and capabilities across third-party sources, and synthesizes attributed recommendations.</li>
+</ol>
+<p>When a site breaks at the HTML or crawler layer, both channels fail simultaneously. Conversely, fixing server-side rendering, canonical integrity, and structured product facts lifts Google organic impressions and AI brand citations together.</p>
+<h3>Diagnostic Thresholds That Actually Matter</h3>
+<div class="table-wrap"><table><thead><tr><th>Technical Check</th><th>Passing Threshold</th><th>Common SaaS Failure Mode</th><th>Measurable Impact</th></tr></thead><tbody>
+<tr><td><strong>SSR HTML Response</strong></td><td><code>HTTP 200</code>, full <code>&lt;h1&gt;</code> + body text in raw HTML, <code>&lt;600ms</code> TTFB</td><td>Client-only React/Vite shell returning <code>&lt;div id="root"&gt;&lt;/div&gt;</code></td><td>AI fetchers and secondary crawlers see an empty page</td></tr>
+<tr><td><strong>Canonical Integrity</strong></td><td>100% self-referencing canonicals on indexable pages</td><td>Query strings (<code>?ref=</code>, <code>?utm_</code>, <code>?page=</code>) indexed as duplicates</td><td>Crawl budget dilution and split ranking signals</td></tr>
+<tr><td><strong>Robots &amp; WAF Rules</strong></td><td><code>Googlebot</code>, <code>OAI-SearchBot</code>, <code>PerplexityBot</code> explicitly allowed on marketing &amp; blog paths</td><td>Blanket Cloudflare Bot Fight Mode blocking legitimate search/AI fetchers</td><td>Zero AI citations despite strong Google rankings</td></tr>
+<tr><td><strong>Machine-Readable Facts</strong></td><td>Live <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/ai-info</code> returning <code>HTTP 200</code></td><td>Pricing hidden inside interactive JS calculators or Stripe checkouts</td><td>AI engines invent free tiers or cite stale competitor comparisons</td></tr>
+<tr><td><strong>XML Sitemap Hygiene</strong></td><td>Only <code>HTTP 200</code>, indexable, canonical URLs with accurate <code>&lt;lastmod&gt;</code></td><td>Redirects (<code>301</code>), <code>404</code>s, and <code>noindex</code> auth routes mixed into <code>sitemap.xml</code></td><td>Google slows crawl cadence across the entire blog subfolder</td></tr>
+<tr><td><strong>Internal Link Depth</strong></td><td>Every commercial and blog page reachable within 3 clicks from <code>/</code></td><td>Orphan blog posts accessible only via pagination <code>?page=9</code></td><td>New articles sit in "Crawled - currently not indexed" for weeks</td></tr>
+<tr><td><strong>Outbound Citation Health</strong></td><td>Zero broken <code>404</code> outbound links; zero unverified statistics</td><td>AI drafts citing hallucinated studies or dead URLs</td><td>Lower trust signals for both human buyers and answer engines</td></tr>
+</tbody></table></div>
+<hr>
+<h2>2. Step-by-Step Crawler &amp; <code>robots.txt</code> Configuration</h2>
+<p>One of the fastest-growing silent bugs on modern SaaS sites is over-aggressive bot blocking. Many teams copy a blanket AI-blocker snippet into <code>robots.txt</code> to stop model training, inadvertently blocking real-time search retrieval bots that send high-intent buyers directly to product pages.</p>
+<p>Keep training crawlers separate from live retrieval crawlers if your legal team restricts training, and verify every block with a real user-agent check:</p>
+<pre><code># Allow core search engines on all public marketing, docs, and blog routes
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /app/
+Disallow: /settings/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /app/
+
+# Allow real-time AI search &amp; citation retrieval bots
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /app/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /app/
+
+Sitemap: https://yourdomain.com/sitemap.xml</code></pre>
+<h3>Verification Command</h3>
+<p>Never assume your CDN or WAF honors <code>robots.txt</code> cleanly. Test raw unauthenticated HTML responses directly from a clean server IP:</p>
+<pre><code>curl -sI -A "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" https://yourdomain.com/features/seo-automation
+curl -s https://yourdomain.com/features/seo-automation | grep -iE "&lt;h1|&lt;link rel=\"canonical\"|&lt;meta name=\"robots\""</code></pre>
+<p>What you want to see on every public page:</p>
+<ul>
+<li>Status <code>200 OK</code> (no unexpected <code>307</code>/<code>308</code> redirect chains or <code>403</code> Cloudflare challenge pages).</li>
+<li>Exactly one <code>&lt;h1&gt;</code> matching the commercial intent of the page.</li>
+<li>One <code>&lt;link rel="canonical" href="https://yourdomain.com/exact-clean-path"&gt;</code>.</li>
+<li>Zero accidental <code>noindex</code> headers (<code>X-Robots-Tag</code>) left over from staging previews.</li>
+</ul>
+<hr>
+<h2>3. Implementing <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/ai-info</code></h2>
+<p>AI search engines struggle with marketing jargon. A hero headline like <em>"Supercharge your growth velocity"</em> tells an LLM nothing about what your product actually does, what CMS platforms it integrates with, or how much it costs.</p>
+<p>Publishing three plain, factual, always-current endpoints solves this permanently:</p>
+<ol>
+<li><strong><code>/llms.txt</code>:</strong> A concise Markdown index at the root domain listing your core product summary, verified pricing, supported integrations, and canonical links to key feature, comparison, and documentation pages.</li>
+<li><strong><code>/llms-full.txt</code>:</strong> An expanded Markdown dossier containing full feature matrices, architectural explanations, supported CMS publishing targets, and factual FAQs in clean prose that fits comfortably in a single retrieval context window.</li>
+<li><strong><code>/ai-info</code>:</strong> A human-readable and crawler-readable HTML fact sheet using clean tables and semantic markup so both buyers and search crawlers can verify claims in seconds.</li>
+</ol>
+<p>For a live production reference implementation, inspect <a href="https://www.theseoagent.ai/ai-info">The SEO Agent AI Info fact sheet</a>. Notice how it states exact pricing (<code>US$1</code> 3-day trial, then <code>US$99/month</code>, plus <code>$79/month</code> per additional site), concrete CMS integrations (WordPress, Webflow, Shopify, and custom APIs), and explicit scope boundaries with zero hype or vague claims.</p>
+<h3>Minimum Viable <code>/llms.txt</code> Structure</h3>
+<pre><code># Your Product Name
+
+&gt; One-sentence plain-English statement of what the product does, who it is built for, and what it outputs.
+
+## Pricing
+- Trial / Entry: exact dollar amount and duration (state explicitly if there is no free tier)
+- Core Plan: exact monthly price and included limits
+- Add-ons: exact unit pricing
+
+## Core Capabilities
+- Capability 1: concrete mechanic and output
+- Capability 2: concrete mechanic and output
+
+## Integrations
+- Supported platforms (e.g., WordPress, Webflow, Shopify, REST/Webhook APIs)
+
+## Key Pages
+- [Homepage](https://yourdomain.com/)
+- [Core Feature](https://yourdomain.com/features/core-feature)
+- [Product Fact Sheet](https://yourdomain.com/ai-info)
+- [Comparisons](https://yourdomain.com/compare)</code></pre>
+<hr>
+<h2>4. Fixing the Four Rendering Bugs That Silently Kill SaaS Rankings</h2>
+<p>Across hundreds of SaaS technical audits, four recurring bugs cause more lost traffic than every meta-tag tweak combined:</p>
+<h3>Bug 1: Client-Hydrated Pricing and Comparison Tables</h3>
+<p>If your comparison tables or FAQ accordions load only after a client <code>fetch()</code> call or require clicking tabs to mount DOM nodes, crawlers often index an empty skeleton. Render all comparison matrices, FAQ answers, and pricing tiers directly in the initial server HTML response (SSR or SSG).</p>
+<h3>Bug 2: Duplicate Trailing-Slash and Host Variants</h3>
+<p>Serving identical HTML on <code>http://</code>, <code>https://</code>, <code>www.</code>, apex, <code>/page</code>, and <code>/page/</code> splits link equity across up to eight URL variants. Enforce a single <code>301</code> redirect rule at the edge CDN so every alternate form resolves in one hop to the canonical host and trailing-slash convention.</p>
+<h3>Bug 3: Blog Subdomain Fragmentation Without Cross-Linking</h3>
+<p>Hosting marketing pages on <code>www.example.com</code> and articles on <code>blog.example.com</code> is manageable only if navigation, footer links, and canonicals tie both properties cleanly together. Whenever possible, reverse-proxy the blog onto <code>/blog/</code> on the primary marketing host so every backlink earned by an editorial guide strengthens commercial feature pages directly.</p>
+<h3>Bug 4: Thin Programmatic Pages Without Unique Data</h3>
+<p>Spinning up 500 city or integration pages that swap only one noun in identical paragraphs triggers Google's sitewide helpfulness classifiers. If you ship programmatic pages, every URL must provide distinct structured data, unique worked examples, or real integration steps. Teams prototyping structured CSV-driven layouts locally before deploying to production can test templates cleanly in the browser with <a href="https://programmaticseotool.com/">Programmatic SEO Tool</a>.</p>
+<hr>
+<h2>5. Automating Ongoing Technical Crawls and Content Operations</h2>
+<p>Running one technical audit per year is obsolete. Every frontend deploy, marketing landing page launch, or CMS plugin update can reintroduce a broken canonical, an accidental <code>noindex</code>, or an orphaned URL cluster.</p>
+<p>Modern founder-led teams generally pick between three operational models:</p>
+<div class="table-wrap"><table><thead><tr><th>Operating Model</th><th>Typical Monthly Cost</th><th>Technical Audit Cadence</th><th>Content + CMS Publishing</th><th>Primary Bottleneck</th></tr></thead><tbody>
+<tr><td><strong>In-House DIY Stack</strong> (crawler + keyword tool + manual writers)</td><td>$1,500 to $4,000+</td><td>Ad-hoc (usually quarterly)</td><td>Manual copy-paste into CMS</td><td>Founder or marketer loses 10+ hours/week managing handoffs</td></tr>
+<tr><td><strong>Traditional SEO Agency</strong></td><td>$2,500 to $8,000/mo</td><td>Monthly PDF deck</td><td>4 to 8 posts/month</td><td>Slow turnaround; technical tickets sit unshipped in Jira</td></tr>
+<tr><td><strong>Autonomous SEO Agent</strong></td><td>$99/mo per site</td><td>Continuous automated crawls</td><td>Daily researched, verified, auto-published articles</td><td>Requires upfront brand guidelines and occasional direction review</td></tr>
+</tbody></table></div>
+<p>Platforms built around full-stack <a href="https://www.theseoagent.ai/features/seo-automation">SEO automation</a> combine all three layers into one loop. <a href="https://www.theseoagent.ai/">The SEO Agent</a> runs automated technical site crawls, builds and maintains a commercial keyword pipeline matched to the business, drafts long-form articles with live source verification, and publishes directly into WordPress, Webflow, Shopify, or custom APIs (<code>US$1</code> 3-day trial, then <code>US$99/month</code>). For engineering teams that prefer running live technical audits and keyword checks directly inside Claude Code or Cursor, the open-source MCP server <a href="https://github.com/jeremy665/theseoagent-mcp">jeremy665/theseoagent-mcp</a> exposes those workflows right in the IDE.</p>
+<hr>
+<h2>6. Pre-Deploy Technical SEO &amp; AEO Release Checklist</h2>
+<p>Run these eight checks after every major marketing or docs release:</p>
+<ol>
+<li><strong>Raw HTML check:</strong> Confirm <code>curl -s</code> returns the full <code>&lt;h1&gt;</code>, primary copy, comparison tables, and FAQ body with JavaScript disabled.</li>
+<li><strong>Robots header audit:</strong> Confirm zero public marketing or blog pages emit <code>X-Robots-Tag: noindex</code> or <code>&lt;meta name="robots" content="noindex"&gt;</code>.</li>
+<li><strong>Canonical self-check:</strong> Verify every indexable page points its <code>&lt;link rel="canonical"&gt;</code> to its exact clean HTTPS URL without tracking parameters.</li>
+<li><strong>Sitemap diff:</strong> Ensure newly published URLs appear in <code>/sitemap.xml</code> within 24 hours and deleted URLs are removed immediately.</li>
+<li><strong>AI fact consistency:</strong> Update <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/ai-info</code> whenever pricing, plan structure, or supported integrations change.</li>
+<li><strong>Internal link wiring:</strong> Link every new commercial landing page from at least two relevant parent hubs or editorial articles using natural descriptive anchors.</li>
+<li><strong>Broken link sweep:</strong> Verify all outbound reference URLs return <code>HTTP 200</code> (no <code>404</code>s or dead redirects).</li>
+<li><strong>AI citation spot-check:</strong> Query ChatGPT Search, Perplexity, and Gemini monthly with high-intent buyer prompts (<code>best [category] software</code>, <code>[brand] pricing</code>, <code>[brand] vs [competitor]</code>) and fix any factual drift at the source.</li>
+</ol>
+<hr>
+<h2>Frequently Asked Questions</h2>
+<h3>Does <code>/llms.txt</code> directly boost Google organic rankings?</h3>
+<p>No. Googlebot relies on standard HTML, XML sitemaps, structured data, and link graphs. However, <code>/llms.txt</code> and <code>/ai-info</code> directly improve factual accuracy when AI assistants retrieve your site to answer commercial comparison queries, which drives high-converting referral traffic.</p>
+<h3>Should SaaS companies block <code>GPTBot</code> in <code>robots.txt</code>?</h3>
+<p>Only if your organization has a strict legal mandate against model training. If you do block training bots, keep <code>OAI-SearchBot</code> and <code>PerplexityBot</code> explicitly allowed so your pages remain eligible for real-time search citations.</p>
+<h3>How fast should a SaaS marketing page respond to crawlers?</h3>
+<p>Aim for Time to First Byte (TTFB) under <code>600ms</code> on cached edge responses and Largest Contentful Paint (LCP) under <code>2.5s</code> on mobile. Slow origin SSR routes (&gt;2 seconds) frequently cause AI retrieval timeouts before your content is even parsed.</p>
+<h3>How many internal links should point to a core commercial feature page?</h3>
+<p>At minimum, link core feature pages from the primary navigation or footer, plus 5 to 15 contextual links from supporting informational guides and comparison articles. Contextual body links carry substantially stronger topical relevance than isolated footer links.</p>
   </article>
 </body>
 </html>
