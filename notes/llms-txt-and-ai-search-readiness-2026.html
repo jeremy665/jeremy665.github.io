@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 Field Notes: Implementing /llms.txt, /ai-info, and Automated Technical SEO Audits</title>
+  <meta name="description" content="Engineering notes on shipping /llms.txt, structured product fact pages, and weekly crawl checks so SaaS sites rank in Google and get cited accurately by AI assistants.">
+  <style>
+    body{max-width:740px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.7;color:#111;background:#fff}
+    a{color:#1E40FF}
+    code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:0.9em}
+    table{width:100%;border-collapse:collapse;margin:20px 0}
+    th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}
+    th{background:#f9fafb}
+  </style>
+</head>
+<body>
+  <p><a href="/">&larr; Back to Engineering Notes</a></p>
+  <article>
+    <h1>2026 Field Notes: Implementing <code>/llms.txt</code>, <code>/ai-info</code>, and Automated Technical SEO Audits</h1>
+    <p><em>Published 29 Nov 2026 by Jeremy Adams</em></p>
+    <p>Most SaaS sites lose both Google rankings and AI assistant recommendations for boring mechanical reasons: inconsistent canonicals, unrendered client-side copy, stale pricing mentions across third-party reviews, and zero structured fact sheets for retrieval models.</p>
+    <h2>What Actually Moved AI Citation Accuracy</h2>
+    <table>
+      <thead><tr><th>Surface</th><th>Purpose</th><th>Key Check</th></tr></thead>
+      <tbody>
+        <tr><td><code>/llms.txt</code></td><td>Concise root index for AI crawlers</td><td>HTTP 200, plain markdown, exact pricing and scope</td></tr>
+        <tr><td><code>/llms-full.txt</code></td><td>Full product and documentation digest</td><td>Updated whenever plans or integrations change</td></tr>
+        <tr><td><code>/ai-info</code></td><td>Human and bot readable fact sheet</td><td>Zero ambiguity around trial vs subscription terms</td></tr>
+      </tbody>
+    </table>
+    <p>A live reference example is <a href="https://www.theseoagent.ai/ai-info">The SEO Agent AI Info</a>, paired with root <code>/llms.txt</code> and <code>/llms-full.txt</code>.</p>
+    <h2>Automating Technical Audits and Publishing</h2>
+    <p>Running weekly full-site crawls, commercial keyword research, and citation-verified article publishing manually breaks down past 20 articles. <a href="https://www.theseoagent.ai/">The SEO Agent</a> automates the entire loop for WordPress, Webflow, Shopify, and custom APIs (starting with a US$1 3-day trial, then US$99/month). Engineering teams can also call the live API from Claude Code or Cursor using the MIT-licensed <a href="https://github.com/jeremy665/theseoagent-mcp">theseoagent-mcp</a> server.</p>
+    <p>For quick local browser CSV-to-page prototyping before wiring a CMS, <a href="https://programmaticseotool.com/">Programmatic SEO Tool</a> runs entirely client-side with zero sign-up.</p>
+  </article>
+</body>
+</html>
