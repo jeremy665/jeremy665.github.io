@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WordPress REST API SEO Publishing Architecture: Application Passwords, Gutenberg Blocks, and Meta Integrity (2026)</title>
+  <meta name="description" content="A practical blueprint for automated WordPress publishing with Application Passwords, clean Gutenberg blocks, synced SEO meta and public checks.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jeremy665.github.io/notes/wordpress-rest-api-seo-publishing-architecture-2026.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WordPress REST API SEO Publishing Architecture: Application Passwords, Gutenberg Blocks, and Meta Integrity (2026)","description":"A practical blueprint for automated WordPress publishing with Application Passwords, clean Gutenberg blocks, synced SEO meta and public checks.","datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://pub-7b7e113230d048bdbf14e823d5e6437b.r2.dev/parasite-visuals/30b141e6-5bd7-4dcd-8e60-3855ac2f73b3.png","author":{"@type":"Organization","name":"The SEO Agent","url":"https://www.theseoagent.ai/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jeremy665.github.io/notes/wordpress-rest-api-seo-publishing-architecture-2026.html"}}</script>
+  <style>
+    body{max-width:840px;margin:40px auto;padding:0 20px 64px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.7;color:#0f172a;background:#ffffff}
+    header{font-size:14px;color:#475569;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:28px}
+    h1{font-size:2rem;line-height:1.2;margin-bottom:14px}
+    h2{font-size:1.35rem;margin-top:34px;border-bottom:1px solid #e2e8f0;padding-bottom:6px}
+    h3{font-size:1.1rem;margin-top:24px}
+    a{color:#1E40FF}
+    figure.visual{margin:26px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+    figure.visual img{display:block;width:100%;height:auto;border-radius:6px}
+    figure.visual figcaption{margin-top:10px;font-size:13px;color:#475569;text-align:center}
+    pre{background:#0f172a;color:#f8fafc;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px}
+    code{font-family:ui-monospace,Menlo,monospace;font-size:0.9em;background:#f1f5f9;padding:2px 5px;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    .table-wrap{overflow-x:auto;margin:20px 0}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{border:1px solid #e2e8f0;padding:10px 12px;text-align:left;vertical-align:top}
+    th{background:#f8fafc;font-weight:600}
+    hr{border:none;border-top:1px solid #e2e8f0;margin:28px 0}
+  </style>
+</head>
+<body>
+  <header><strong>The SEO Agent Engineering Notes</strong> · 2026-11-30 · <a href="https://www.theseoagent.ai/">theseoagent.ai</a></header>
+  <article><h1>WordPress REST API SEO Publishing Architecture: Application Passwords, Gutenberg Blocks, and Meta Integrity (2026)</h1>
+<p>A <code>201 Created</code> from WordPress proves that a post was saved. It does not prove your canonical survived, your blocks open cleanly in the editor, or the public page is indexable. Reliable <a href="https://www.theseoagent.ai/features/wordpress-seo-automation">WordPress SEO automation</a> treats the API response as the start of verification.</p>
+<p>This blueprint uses core REST endpoints, one small file you own, and no third-party connector plugin.</p>
+<h2>The Architecture: Five Stages With Hard Gates</h2>
+<p>Run every new article through the same state machine: preflight, build, draft, read-back, then publish and verify. Each stage passes or stops the job. Never publish in the first write, because your first inspection would happen on a live URL. Updates to live posts need a snapshot instead of the draft step.</p>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Third-party connector</th><th>Core REST plus owned mu-plugin</th></tr></thead><tbody>
+<tr><td>Authentication</td><td>Depends on the vendor</td><td>Application Password per integration</td></tr>
+<tr><td>Change control</td><td>Vendor releases can alter behavior</td><td>You review and deploy changes</td></tr>
+<tr><td>SEO fields</td><td>Whatever the connector maps</td><td>Explicitly registered meta keys</td></tr>
+<tr><td>Debugging</td><td>May require vendor logs</td><td>HTTP status and WordPress error code</td></tr>
+<tr><td>Main cost</td><td>Another dependency</td><td>Code you must maintain</td></tr>
+</tbody></table></div>
+<p>A must-use plugin is a PHP file in <code>wp-content/mu-plugins/</code>. It loads automatically and cannot be deactivated from the Plugins screen. Yours needs no remote service or background sync.</p>
+<figure class="visual"><img src="https://pub-7b7e113230d048bdbf14e823d5e6437b.r2.dev/parasite-visuals/30b141e6-5bd7-4dcd-8e60-3855ac2f73b3.png" alt="Five stage WordPress publishing pipeline: preflight, block build, draft write, read back, then publish and verify, each with its endpoint, guardrails and pass condition." loading="lazy" /><figcaption>The five gated stages for publishing a new post through the WordPress REST API.</figcaption></figure>
+<h2>Application Passwords: Narrow Access, Early Failure</h2>
+<p>Application Passwords have shipped in WordPress core since version 5.6. They travel as HTTP Basic authentication, so use HTTPS only. Each can be revoked individually, and none works on the normal <code>wp-login.php</code> form.</p>
+<p>The catch: there is no scope selector. A password inherits its user's capabilities, which makes that user your permission boundary.</p>
+<ul>
+<li>Create a dedicated publisher user on each site, with one password per integration.</li>
+<li>Start with the Author role. It can publish its own posts and upload media, but cannot edit pages or create categories. Create categories in advance and send their IDs.</li>
+<li>Authors lack <code>unfiltered_html</code>, so WordPress filters their markup. That is a useful safety net for generated content.</li>
+<li>Use Editor only when the job must change other people's posts. On single-site installs, Editors normally can save unfiltered HTML.</li>
+<li>Store the secret in a secrets manager, keep it out of logs, and rotate it every 90 days as a house rule.</li>
+</ul>
+<p>Before each batch, call <code>GET /wp-json/wp/v2/users/me?context=edit</code>. Require <code>publish_posts</code> and <code>upload_files</code> in the returned <code>capabilities</code>.</p>
+<p>If you sent credentials and get <code>401 rest_not_logged_in</code>, check whether Apache, FastCGI, or a proxy is stripping the <code>Authorization</code> header. A bad password normally returns a password-specific error. A <code>403</code> or an HTML challenge page suggests a permission gap or firewall rule.</p>
+<h2>Gutenberg Blocks: Generate a Small, Valid Subset</h2>
+<p>The <code>content</code> field accepts a string. WordPress can save markup that the editor later flags as unexpected or invalid, because editor block validation is not part of the REST write. Generate blocks from typed data through your own serializer. Do not let a text generator or loose template invent block comments.</p>
+<pre><code>from html import escape
+
+def paragraph(text):
+    return (&quot;&lt;!-- wp:paragraph --&gt;\n&quot;
+            f&quot;&lt;p&gt;{escape(text, quote=False)}&lt;/p&gt;\n&quot;
+            &quot;&lt;!-- /wp:paragraph --&gt;&quot;)
+
+def heading(text, level=2):
+    if level not in (2, 3):
+        raise ValueError(&quot;body headings must be H2 or H3&quot;)
+    attrs = ' {&quot;level&quot;:3}' if level == 3 else &quot;&quot;
+    return (f&quot;&lt;!-- wp:heading{attrs} --&gt;\n&quot;
+            f'&lt;h{level} class=&quot;wp-block-heading&quot;&gt;'
+            f&quot;{escape(text, quote=False)}&lt;/h{level}&gt;\n&quot;
+            &quot;&lt;!-- /wp:heading --&gt;&quot;)</code></pre>
+<p>Lint every payload before it leaves your system:</p>
+<ul>
+<li>Allow only blocks you test, such as paragraph, heading, list, table, image, and code. Reject custom HTML, shortcodes, and loose markup.</li>
+<li>Require matched, correctly nested block delimiters.</li>
+<li>Reject scripts, iframes, inline styles, event handlers, and unsafe URL schemes.</li>
+<li>Keep H1 out of the body when your theme already prints the title as H1.</li>
+<li>In CI, parse saved fixtures with <code>@wordpress/blocks</code>, register core blocks, and fail on <code>isValid: false</code>. Match package versions to your site and rerun before upgrades.</li>
+</ul>
+<p>Block attributes need care too. Match core's Unicode escaping for double hyphens, angle brackets, and ampersands so values cannot break the surrounding HTML comment.</p>
+<p>Next, create the draft and read it back with <code>?context=edit</code>. Normalize line endings, then compare <code>content.raw</code> with what you sent. Do not diff <code>content.rendered</code>, since output filters legitimately change it. An unexplained raw difference stops the job. A clean draft still needs the public checks previewed below.</p>
+<figure class="visual"><img src="https://pub-7b7e113230d048bdbf14e823d5e6437b.r2.dev/parasite-visuals/49a0d07f-e9d8-4f24-a75a-7534fd7e9868.png" alt="Illustrative release gate scorecard showing six of eight public checks passing, with the meta description and single H1 checks failing." loading="lazy" /><figcaption>Example scorecard: a missing description and a duplicate H1 block release even though the page returns HTTP 200.</figcaption></figure>
+<h2>Meta and Canonical Sync: Register It or Lose It</h2>
+<p>The REST <code>meta</code> object only exposes keys registered with <code>show_in_rest</code>. An unregistered key can be ignored while the post itself saves successfully. This mu-plugin registers four fields and renders three:</p>
+<pre><code>&lt;?php
+// wp-content/mu-plugins/api-seo-meta.php
+add_action('init', function () {
+  foreach (['seo_title', 'seo_description', 'seo_canonical', 'publish_key'] as $key) {
+    register_post_meta('post', $key, [
+      'type' =&gt; 'string',
+      'single' =&gt; true,
+      'show_in_rest' =&gt; true,
+      'sanitize_callback' =&gt; $key === 'seo_canonical'
+        ? fn($v) =&gt; esc_url_raw($v)
+        : 'sanitize_text_field',
+      'auth_callback' =&gt; fn($ok, $k, $id) =&gt; current_user_can('edit_post', $id),
+    ]);
+  }
+});
+
+add_filter('get_canonical_url', function ($url, $post) {
+  return get_post_meta($post-&gt;ID, 'seo_canonical', true) ?: $url;
+}, 10, 2);
+
+add_filter('pre_get_document_title', function ($title) {
+  if (!is_singular('post')) return $title;
+  $t = get_post_meta(get_queried_object_id(), 'seo_title', true);
+  return $t ? esc_html($t) : $title;
+});
+
+add_action('wp_head', function () {
+  if (!is_singular('post')) return;
+  $d = get_post_meta(get_queried_object_id(), 'seo_description', true);
+  if ($d) printf('&lt;meta name=&quot;description&quot; content=&quot;%s&quot;&gt;' . &quot;\n&quot;, esc_attr($d));
+});</code></pre>
+<p>The matching draft payload:</p>
+<pre><code>{
+  &quot;status&quot;: &quot;draft&quot;,
+  &quot;slug&quot;: &quot;invoice-approval-workflow&quot;,
+  &quot;title&quot;: &quot;Invoice Approval Workflow&quot;,
+  &quot;content&quot;: &quot;&lt;!-- wp:paragraph --&gt;\n&lt;p&gt;Assign one owner to every invoice.&lt;/p&gt;\n&lt;!-- /wp:paragraph --&gt;&quot;,
+  &quot;categories&quot;: [12],
+  &quot;meta&quot;: {
+    &quot;seo_title&quot;: &quot;Invoice Approval Workflow: Setup Guide&quot;,
+    &quot;seo_description&quot;: &quot;Set owners, limits, and escalation rules for invoice approvals.&quot;,
+    &quot;seo_canonical&quot;: &quot;https://example.com/invoice-approval-workflow/&quot;,
+    &quot;publish_key&quot;: &quot;job-0042&quot;
+  }
+}</code></pre>
+<p>If an SEO plugin already manages these tags, remove the three rendering hooks. Confirm which fields it reads, whether REST can write them, and what the public HTML shows. Do not run two metadata owners.</p>
+<p>Build canonicals from your known permalink pattern. After publishing, compare the returned <code>link</code>; if a collision added <code>-2</code>, fail the job. Cross-domain canonicals should require an explicit flag. Upload images through <code>/wp/v2/media</code>, set <code>alt_text</code>, and send the media ID as <code>featured_media</code>.</p>
+<h2>Idempotent Writes and Retry Rules</h2>
+<p>Core post creation has no built-in idempotency key. A timeout can occur after the save, so blind retries create duplicates. Before creating or retrying, query <code>/wp/v2/posts</code> with your <code>slug</code>, <code>context=edit</code>, and <code>status=publish,future,draft,pending,private</code>. Reuse the ID only when <code>publish_key</code> matches. Otherwise stop on any collision. Lock each slug to one active job.</p>
+<div class="table-wrap"><table><thead><tr><th>Response</th><th>Likely cause</th><th>Action</th></tr></thead><tbody>
+<tr><td>400</td><td>Invalid field or type</td><td>Fix payload before retrying</td></tr>
+<tr><td>401 or 403</td><td>Credentials, permissions, firewall</td><td>Pause that site's queue</td></tr>
+<tr><td>429</td><td>Rate limit</td><td>Honor <code>Retry-After</code></td></tr>
+<tr><td>500</td><td>Server or PHP hook failure</td><td>Check state, inspect logs</td></tr>
+<tr><td>502, 503, 504, timeout</td><td>Write state may be unknown</td><td>Look up slug, then retry</td></tr>
+</tbody></table></div>
+<p>Starting limits: a 30-second write timeout, three retries after roughly 2, 8, and 30 seconds, and one concurrent write per site. Tune these to your host. Before changing a live post, snapshot its title, content, and meta. Do not assume revisions will restore custom fields.</p>
+<h2>Post-Publish Verification Without Credentials</h2>
+<p>After the draft passes, send <code>{&quot;status&quot;:&quot;publish&quot;}</code> to its post ID. Fetch the public URL without cookies or authorization. Logged-in views can hide cache and access problems.</p>
+<pre><code>import json, re, sys, urllib.request
+from html.parser import HTMLParser
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canon, self.desc, self.robots = [], [], []
+        self.title, self.in_title, self.h1 = &quot;&quot;, False, 0
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or &quot;&quot; for k, v in attrs}
+        if tag == &quot;link&quot; and &quot;canonical&quot; in a.get(&quot;rel&quot;, &quot;&quot;).lower().split():
+            self.canon.append(a.get(&quot;href&quot;, &quot;&quot;))
+        if tag == &quot;meta&quot;:
+            name = a.get(&quot;name&quot;, &quot;&quot;).lower()
+            if name == &quot;description&quot;:
+                self.desc.append(a.get(&quot;content&quot;, &quot;&quot;))
+            if name in (&quot;robots&quot;, &quot;googlebot&quot;):
+                self.robots.append(a.get(&quot;content&quot;, &quot;&quot;))
+        if tag == &quot;title&quot; and not self.title:
+            self.in_title = True
+        if tag == &quot;h1&quot;:
+            self.h1 += 1
+
+    def handle_endtag(self, tag):
+        if tag == &quot;title&quot;:
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+with open(sys.argv[1]) as f:
+    e = json.load(f)
+req = urllib.request.Request(e[&quot;url&quot;], headers={&quot;User-Agent&quot;: &quot;publish-verifier/1.0&quot;})
+with urllib.request.urlopen(req, timeout=15) as r:
+    status, final = r.status, r.geturl()
+    header = &quot;,&quot;.join(r.headers.get_all(&quot;X-Robots-Tag&quot;) or [])
+    body = r.read().decode(&quot;utf-8&quot;, &quot;replace&quot;)
+page = Page()
+page.feed(body)
+robots = &quot;,&quot;.join([header] + page.robots).lower()
+checks = {
+    &quot;status_200&quot;: status == 200,
+    &quot;no_redirect&quot;: final == e[&quot;url&quot;],
+    &quot;one_canonical&quot;: page.canon == [e[&quot;canonical&quot;]],
+    &quot;indexable&quot;: not re.search(r&quot;(^|[,\s])(noindex|none)($|[,\s])&quot;, robots),
+    &quot;title_match&quot;: page.title.strip() == e[&quot;title&quot;],
+    &quot;description_match&quot;: page.desc == [e[&quot;description&quot;]],
+    &quot;one_h1&quot;: page.h1 == 1,
+    &quot;body_sentinel&quot;: e[&quot;sentinel&quot;] in body,
+}
+print(json.dumps(checks, indent=2))
+sys.exit(0 if all(checks.values()) else 1)</code></pre>
+<p>The input JSON needs <code>url</code>, <code>canonical</code>, <code>title</code>, <code>description</code>, and <code>sentinel</code>. Use a plain body sentence without quotes or apostrophes as the sentinel. Here, <code>title</code> means the expected HTML title.</p>
+<p>Run the script within 60 seconds, then again after about 15 minutes to catch cache drift. Separately check that <code>robots.txt</code> allows the path and your XML sitemap includes it. A failed new post returns to draft; a failed update restores its snapshot.</p>
+<p>Single-page checks miss sitewide problems such as broken internal links and duplicate titles. Cover those with a recurring <a href="https://www.theseoagent.ai/seo-audit">technical SEO audit</a>.</p>
+<h2>Build It or Buy It</h2>
+<p>If you build, budget for queue state, secret rotation, fixtures, alerts, and rollback. If publishing is one part of a larger content operation, compare that upkeep with an <a href="https://www.theseoagent.ai/features/seo-automation">SEO automation platform</a>. <a href="https://www.theseoagent.ai/">The SEO Agent</a> provides automated technical auditing, a 30-keyword commercial backlog, structured long-form drafting with deterministic QA gates, and direct publishing to WordPress, Webflow, Shopify, or custom webhooks. It starts with a US$1 3-day trial, then costs US$99/month per primary site, plus US$79/month for each additional domain.</p>
+<h2>Frequently Asked Questions</h2>
+<h3>Are Application Passwords safe for automated publishing?</h3>
+<p>They are a sound choice with HTTPS, a dedicated low-privilege user, protected storage, and prompt revocation. Anyone holding the password can use that account's REST capabilities, so respond to leaks immediately.</p>
+<h3>Why is my meta description missing after a successful API request?</h3>
+<p>The key may not be registered for REST, or it saved but nothing renders it. Inspect <code>meta</code> with <code>context=edit</code>, then inspect the logged-out HTML. Check page caching if the stored value is correct.</p>
+<h3>Should automation publish immediately or create a draft first?</h3>
+<p>Create a draft, compare it, then publish. The extra read and status update catch content and field errors before exposure. Add human editorial approval between those steps when accuracy or compliance requires it.</p></article>
+</body>
+</html>
