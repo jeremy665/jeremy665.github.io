@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Track Brand Mentions and Citation Share in ChatGPT and Perplexity (2026 Playbook)</title>
+  <meta name="description" content="Track brand mentions vs linked citations in ChatGPT and Perplexity: build a prompt panel, log cited URLs, calculate citation share, fix the gaps.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jeremy665.github.io/notes/track-brand-mentions-citation-share-chatgpt-perplexity-2026.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How to Track Brand Mentions and Citation Share in ChatGPT and Perplexity (2026 Playbook)","description":"Track brand mentions vs linked citations in ChatGPT and Perplexity: build a prompt panel, log cited URLs, calculate citation share, fix the gaps.","datePublished":"2026-12-12","dateModified":"2026-12-12","image":"https://pub-7b7e113230d048bdbf14e823d5e6437b.r2.dev/parasite-visuals/fc3ef796-6080-4bf1-9df7-3e4ac73d220f.png","author":{"@type":"Organization","name":"The SEO Agent","url":"https://www.theseoagent.ai/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jeremy665.github.io/notes/track-brand-mentions-citation-share-chatgpt-perplexity-2026.html"}}</script>
+  <style>
+    body{max-width:840px;margin:40px auto;padding:0 20px 64px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.7;color:#0f172a;background:#ffffff}
+    header{font-size:14px;color:#475569;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:28px}
+    h1{font-size:2rem;line-height:1.2;margin-bottom:14px}
+    h2{font-size:1.35rem;margin-top:34px;border-bottom:1px solid #e2e8f0;padding-bottom:6px}
+    h3{font-size:1.1rem;margin-top:24px}
+    a{color:#1E40FF}
+    figure.visual{margin:26px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+    figure.visual img{display:block;width:100%;height:auto;border-radius:6px}
+    figure.visual figcaption{margin-top:10px;font-size:13px;color:#475569;text-align:center}
+    pre{background:#0f172a;color:#f8fafc;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px}
+    code{font-family:ui-monospace,Menlo,monospace;font-size:0.9em;background:#f1f5f9;padding:2px 5px;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    .table-wrap{overflow-x:auto;margin:20px 0}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{border:1px solid #e2e8f0;padding:10px 12px;text-align:left;vertical-align:top}
+    th{background:#f8fafc;font-weight:600}
+    hr{border:none;border-top:1px solid #e2e8f0;margin:28px 0}
+  </style>
+</head>
+<body>
+  <header><strong>The SEO Agent Engineering Notes</strong> · 2026-12-12 · <a href="https://www.theseoagent.ai/">theseoagent.ai</a></header>
+  <article><h1>How to Track Brand Mentions and Citation Share in ChatGPT and Perplexity (2026 Playbook)</h1>
+<p>Track two numbers separately: how often an engine names your brand, and how often it links your URLs as a source. Run the same buyer prompts on a fixed schedule, log every cited URL, and compute cited share = your citations / all citations x 100 per engine and per competitor.</p>
+<h2>1. Mentions and citations are different metrics</h2>
+<p>A mention is your brand name appearing in the answer text. A citation is a linked source the engine used to build the answer. They move independently. An engine can recommend you by name while linking a review site, and it can link your page without naming you in the answer.</p>
+<p>The split matters because the fixes differ. A mention without a citation means the engine knows you but sources its proof elsewhere. A citation without a mention means your content feeds answers that credit someone else. Log them in separate columns from day one.</p>
+<p>Our own data shows why. In our 2026-12-06 audit of 262 URLs across 161 unique domains cited by ChatGPT and Perplexity across 10 automated-SEO buyer prompts, independent comparison sites and directories dominated retrieval over generic SaaS homepages. The page that gets cited is often not your homepage, and it may not be on your domain at all.</p>
+<figure class="visual"><img src="https://pub-7b7e113230d048bdbf14e823d5e6437b.r2.dev/parasite-visuals/fc3ef796-6080-4bf1-9df7-3e4ac73d220f.png" alt="Bar chart of cited pages per brand or category in a 262-URL audit of ChatGPT and Perplexity citations" loading="lazy" /><figcaption>Cited pages per brand or category across 262 URLs and 161 domains, ChatGPT and Perplexity, 10 buyer prompts. First-party audit dated 2026-12-06.</figcaption></figure>
+<h2>2. Build a fixed buyer prompt panel</h2>
+<p>Your prompt panel is the measuring instrument. If the prompts change between runs, the trend means nothing. Keep these rules:</p>
+<ul>
+<li>Write 10 to 20 prompts a real buyer would type: &quot;best X for Y&quot;, &quot;X vs Y&quot;, &quot;alternatives to X&quot;, and &quot;how much does X cost&quot;.</li>
+<li>Leave your brand name out of most prompts. Keep a few branded prompts as a separate check.</li>
+<li>Freeze the wording. Add new prompts as a new panel version and never edit old ones.</li>
+<li>Run every prompt on every engine on the same cadence. Weekly is a sane default.</li>
+<li>Record the date, the engine, and whether web search was active.</li>
+</ul>
+<p>Our audit used 10 prompts. That is enough to see patterns and too few to claim precision, so treat small week-to-week moves as noise. Answers also vary between runs, so repeat each prompt a few times and log every run instead of cherry-picking one.</p>
+<h2>3. Log which URLs each engine cites</h2>
+<p>Log one record per prompt per run, with one entry per cited URL. Mentions get their own fields. A spreadsheet row works the same way as this JSON record:</p>
+<pre><code>{
+  &quot;panel_version&quot;: &quot;v1&quot;,
+  &quot;run_date&quot;: &quot;2026-12-12&quot;,
+  &quot;engine&quot;: &quot;perplexity&quot;,
+  &quot;prompt_id&quot;: &quot;p03&quot;,
+  &quot;prompt&quot;: &quot;best automated SEO tool for a small SaaS&quot;,
+  &quot;search_active&quot;: true,
+  &quot;brand_mentioned&quot;: true,
+  &quot;mention_position&quot;: 2,
+  &quot;cited_urls&quot;: [
+    {
+      &quot;url&quot;: &quot;https://example-review-site.com/best-seo-tools&quot;,
+      &quot;domain&quot;: &quot;example-review-site.com&quot;,
+      &quot;type&quot;: &quot;comparison&quot;,
+      &quot;brands_on_page&quot;: [&quot;YourBrand&quot;, &quot;CompetitorA&quot;]
+    }
+  ]
+}</code></pre>
+<p>Tag every URL by type: your own domain, competitor domain, comparison site, directory, forum, or docs. The type field is what makes the gap visible later. Perplexity shows sources inline by default. ChatGPT shows sources when it searches, so record whether it did. An answer with no search has no citations to log, and it should be flagged, not counted as a zero.</p>
+<figure class="visual"><img src="https://pub-7b7e113230d048bdbf14e823d5e6437b.r2.dev/parasite-visuals/6d328b5c-9381-40ad-aae3-ae551a9b6515.png" alt="Four-step measurement workflow from prompt panel to fix list with the cited share formula" loading="lazy" /><figcaption>First-party measurement workflow and cited share formula, with audit scope from the 2026-12-06 study (262 URLs, 161 domains, 10 prompts). Checked 2026-12-12.</figcaption></figure>
+<h2>4. Calculate citation share of voice</h2>
+<p>The formula is cited share = your citations / all citations x 100. Calculate it per engine, because ChatGPT and Perplexity pull from different sources. Then run the same math for each competitor so you see the whole field. Decide once what counts as a citation for a brand (its own domain, or any page devoted to it) and write the rule down.</p>
+<p>Here is that math applied to our 2026-12-06 audit, using cited pages out of the 262 audited URLs. Pages can feature several brands, so these shares overlap and will not sum to 100. This is page-level share across both engines combined, not a per-engine split.</p>
+<div class="table-wrap"><table><thead><tr><th>Brand or category (cited pages)</th><th>Cited pages</th><th>Share of 262 URLs</th></tr></thead><tbody>
+<tr><td>Koala</td><td>99</td><td>37.8%</td></tr>
+<tr><td>Automated blog tool (A)</td><td>98</td><td>37.4%</td></tr>
+<tr><td>Automated blog tool (B)</td><td>96</td><td>36.6%</td></tr>
+<tr><td>RankYak</td><td>52</td><td>19.8%</td></tr>
+<tr><td>BlogSEO</td><td>52</td><td>19.8%</td></tr>
+<tr><td>Writesonic</td><td>46</td><td>17.6%</td></tr>
+<tr><td>All-in-one SEO suite</td><td>43</td><td>16.4%</td></tr>
+<tr><td>AI article writer</td><td>41</td><td>15.6%</td></tr>
+</tbody></table></div>
+<p>If you do not want to build the math yourself, the <a href="https://aicitationtracking.com/citation-share-calculator/">AI citation share of voice calculator</a> takes prompts tested and citation counts per engine, then returns share, the source gap, and the fixes to make first. It is a calculator, not a monitor. You still collect the citation data by hand or with a tracker.</p>
+<h2>5. Turn the source gap into a fix list</h2>
+<p>The source gap is the list of domains cited for your prompts where you are absent. Sort it by how many prompts cite each domain and whether both engines do. Then work the list in this order:</p>
+<ol>
+<li><strong>Comparison pages and directories that cite competitors but not you.</strong> Get listed or corrected with accurate, dated facts.</li>
+<li><strong>Your own pages that should answer a prompt but are never cited.</strong> Write a page that answers the exact question, with a comparison table and sourced numbers.</li>
+<li><strong>Third-party pages that mention you with wrong details.</strong> Fix them at the source.</li>
+<li><strong>Prompts where no strong source is cited at all.</strong> That is an open slot for a well-sourced page.</li>
+</ol>
+<p>Nobody can promise a citation or a ranking, because engines change their retrieval. Re-run the panel after each change and compare against your frozen baseline. Before you write anything new, a <a href="https://www.theseoagent.ai/seo-audit">live SEO audit</a> of your own pages catches basic problems on the pages you already have.</p>
+<h2>6. When to move from a spreadsheet to a tracker</h2>
+<p>Stay on a spreadsheet when you run under 20 prompts, on two engines, weekly, for one brand. Move to a tracker when manual runs eat hours, when you need daily runs, or when you add more engines or more clients.</p>
+<p>The <a href="https://aimentiontrackingtools.com/">AI mention tracking tools compared</a> page ranks 13 AI mention and citation trackers for ChatGPT, Perplexity, Gemini and Google AI Overviews, with checked pricing and engine coverage. It is a comparison directory, not a tracker itself. For any individual tracker's price here: Check vendor pricing page.</p>
+<p>Where does <a href="https://www.theseoagent.ai/">The SEO Agent</a> fit? The SEO Agent is not a tracker. It handles the fix side of your list. It starts with a US$1 3-day trial, then costs US$99/month per primary site (+ US$79/month per additional site). It keeps a 30-keyword commercial backlog refreshed automatically, runs deterministic QA gates before publishing (word counts, duplicate checks, verified internal URLs, source checks), and publishes to WordPress, Shopify, Webflow, Ghost, Wix, and custom webhooks. The trade-off is plain: The SEO Agent is built for founders and lean teams that want hands-off execution, not enterprise seat-based dashboards. If you need monitoring alerts, daily prompt runs, or agency reporting, a dedicated tracker fits better. For the category overview, see <a href="https://www.theseoagent.ai/features/ai-seo-tools">AI SEO tools</a> and the <a href="https://www.theseoagent.ai/blog/best-ai-seo-tools">best AI SEO tools</a> roundup.</p>
+<h2>Frequently Asked Questions</h2>
+<p><strong>What is the difference between a brand mention and a citation?</strong></p>
+<p>A mention is your brand name in the answer text. A citation is a linked source behind the answer. Track both, in separate columns, because each needs a different fix.</p>
+<p><strong>How many prompts do I need?</strong></p>
+<p>Start with 10 to 20 fixed buyer prompts. Our 2026-12-06 audit used 10 and surfaced clear patterns across 262 URLs, but a small panel cannot support precise claims, so repeat runs and treat small shifts as noise.</p>
+<p><strong>Can I do this without a paid tool?</strong></p>
+<p>Yes. A spreadsheet with the log fields above and the cited share formula is enough for one brand on two engines. Move to a tracker when the manual work costs more than the tool, and check each vendor's pricing page for current prices.</p></article>
+</body>
+</html>
